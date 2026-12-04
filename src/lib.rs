@@ -13,6 +13,8 @@
 #![allow(dead_code)]
 #![allow(clippy::all)]
 #![no_std]
+// With `allocator-api2/nightly`, which Bun turns on, its `Allocator` is the one in `core`.
+#![feature(allocator_ext)]
 
 #[cfg(feature = "fuzzing")]
 extern crate std;
@@ -1786,6 +1788,9 @@ impl Bump {
         Rc::get_mut(&mut self.0)
     }
 }
+
+// `Vec::{drain, splice}` require it of any allocator but `Global`.
+impl core::alloc::AllocatorNightly for Bump {}
 
 // Simply delegating because `Rc<bumpalo::Bump>` does not implement `Allocator`.
 unsafe impl allocator_api2::alloc::Allocator for Bump {
